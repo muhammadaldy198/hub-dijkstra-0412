@@ -6,7 +6,8 @@ import sys
 
 # Multi-source Dijkstra from every hub at distance zero; the
 # nearest-hub distance is what the brief asks to sum. Edges
-# live in flat arrays (head/to/weight/next) to stay fast.
+# live in flat arrays, heap entries packed into single ints
+# (dist << 13 | node) to cut tuple allocation.
 def solve_map(data, pos):
     n = data[pos]
     m = data[pos + 1]
@@ -19,7 +20,7 @@ def solve_map(data, pos):
         pos += 1
         if dist[hub] != 0:
             dist[hub] = 0
-            heap.append((0, hub))
+            heap.append(hub)
     head = [-1] * n
     to = [0] * m
     weight = [0] * m
@@ -35,7 +36,9 @@ def solve_map(data, pos):
     push = heapq.heappush
     pop = heapq.heappop
     while heap:
-        d, u = pop(heap)
+        packed = pop(heap)
+        u = packed & 8191
+        d = packed >> 13
         if d != dist[u]:
             continue
         i = head[u]
@@ -45,7 +48,7 @@ def solve_map(data, pos):
             dv = dist[v]
             if dv < 0 or nd < dv:
                 dist[v] = nd
-                push(heap, (nd, v))
+                push(heap, (nd << 13) | v)
             i = nxt[i]
     count = 0
     total = 0
