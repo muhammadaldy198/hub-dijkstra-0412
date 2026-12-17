@@ -1,0 +1,79 @@
+import glob
+import heapq
+import os
+import sys
+
+
+# Multi-source Dijkstra from every hub at distance zero; the
+# nearest-hub distance is what the brief asks to sum.
+def solve_map(data, pos):
+    n = data[pos]
+    m = data[pos + 1]
+    s = data[pos + 2]
+    pos += 3
+    dist = [-1] * n
+    heap = []
+    for _ in range(s):
+        hub = data[pos]
+        pos += 1
+        if dist[hub] != 0:
+            dist[hub] = 0
+            heap.append((0, hub))
+    adj = [[] for _ in range(n)]
+    for _ in range(m):
+        u = data[pos]
+        v = data[pos + 1]
+        w = data[pos + 2]
+        pos += 3
+        adj[u].append((v, w))
+    heapq.heapify(heap)
+    push = heapq.heappush
+    pop = heapq.heappop
+    while heap:
+        d, u = pop(heap)
+        if d != dist[u]:
+            continue
+        for v, w in adj[u]:
+            nd = d + w
+            dv = dist[v]
+            if dv < 0 or nd < dv:
+                dist[v] = nd
+                push(heap, (nd, v))
+    count = 0
+    total = 0
+    for d in dist:
+        if d >= 0:
+            count += 1
+            total += d
+    return pos, f"{count} {total}"
+
+
+def solve_bytes(raw):
+    data = list(map(int, raw.split()))
+    if not data:
+        return ""
+    t = data[0]
+    pos = 1
+    out = []
+    for _ in range(t):
+        pos, line = solve_map(data, pos)
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
+def main():
+    inputs = sorted(glob.glob("/input/*.in"))
+    if inputs:
+        os.makedirs("/output", exist_ok=True)
+        for path in inputs:
+            name = os.path.basename(path)[:-3]
+            with open(path, "rb") as fh:
+                result = solve_bytes(fh.read())
+            with open(f"/output/{name}.out", "w") as fh:
+                fh.write(result)
+    else:
+        sys.stdout.write(solve_bytes(sys.stdin.buffer.read()))
+
+
+if __name__ == "__main__":
+    main()
