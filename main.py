@@ -7,7 +7,8 @@ import sys
 # Multi-source Dijkstra from every hub at distance zero; the
 # nearest-hub distance is what the brief asks to sum. Edges
 # live in flat arrays, heap entries packed into single ints
-# (dist << 13 | node) to cut tuple allocation.
+# (dist << 13 | node) to cut tuple allocation. Small integer
+# weights make Dial buckets viable; heap stays for safety.
 def solve_map(data, pos):
     n = data[pos]
     m = data[pos + 1]
