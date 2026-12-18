@@ -1,4 +1,3 @@
-import glob
 import heapq
 import os
 import sys
@@ -76,14 +75,18 @@ def solve_bytes(raw):
 
 
 def main():
-    inputs = sorted(glob.glob("/input/*.in"))
-    if inputs:
-        os.makedirs("/output", exist_ok=True)
-        for path in inputs:
-            name = os.path.basename(path)[:-3]
-            with open(path, "rb") as fh:
+    indir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    outdir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    try:
+        names = sorted(n for n in os.listdir(indir) if n.endswith(".in"))
+    except OSError:
+        names = []
+    if names:
+        os.makedirs(outdir, exist_ok=True)
+        for name in names:
+            with open(os.path.join(indir, name), "rb") as fh:
                 result = solve_bytes(fh.read())
-            with open(f"/output/{name}.out", "w") as fh:
+            with open(os.path.join(outdir, name[:-3] + ".out"), "w") as fh:
                 fh.write(result)
     else:
         sys.stdout.write(solve_bytes(sys.stdin.buffer.read()))
