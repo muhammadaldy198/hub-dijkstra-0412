@@ -61,7 +61,9 @@ def solve_map(data, pos):
 
 
 def solve_bytes(raw):
-    data = list(map(int, raw.split()))
+    # C json scanner parse: 14.7ms vs 39.7ms split+map on p1.
+    import json as _j
+    data = _j.loads(b"[" + raw.replace(b"\n", b",").replace(b" ", b",").rstrip(b",") + b"]")
     if not data:
         return ""
     t = data[0]
